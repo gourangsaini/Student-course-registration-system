@@ -4,75 +4,119 @@ using namespace std;
 struct Course {
     int id;
     string name;
-    int seats;
+    Course* next;
 };
-Course courses[5] = {
-    {1, "C++ Programming", 5},
-    {2, "Python Programming", 5},
-    {3, "Data Structures", 5},
-    {4, "Database Management", 5},
-    {5, "Web Development", 5}
+struct Student {
+    string studentName;
+    int courseId;
+    Student* next;
 };
-int registered[5];
-int count = 0;
+Course* head = NULL;
+Student* front = NULL;
+Student* rear = NULL;
+void addCourse(int id, string name) {
+    Course* newCourse = new Course;
+    newCourse->id = id;
+    newCourse->name = name;
+    if (head == NULL) {
+        head = newCourse;
+        newCourse->next = head;
+    } else {
+        Course* temp = head;
+        while (temp->next != head)
+            temp = temp->next;
+        temp->next = newCourse;
+        newCourse->next = head;
+    }
+}
 void displayCourses() {
-    cout << "\n--- Available Courses ---\n";
-    for (int i = 0; i < 5; i++) {
-        cout << "ID: " << courses[i].id
-             << " | Name: " << courses[i].name
-             << " | Seats: " << courses[i].seats << endl;
-    }
-}
-void registerCourse() {
-    int id;
-    cout << "\nEnter Course ID to Register: ";
-    cin >> id;
-    for (int i = 0; i < 5; i++) {
-        if (courses[i].id == id) {
-            for (int j = 0; j < count; j++) {
-                if (registered[j] == id) {
-                    cout << "Already Registered!\n";
-                    return;
-                }
-            }
-            if (courses[i].seats > 0) {
-                registered[count] = id;
-                count++;
-                courses[i].seats--;
-                cout << "Registration Successful!\n";
-            } else {
-                cout << "Sorry! No Seats Available.\n";
-            }
-            return;
-        }
-    }
-    cout << "Invalid Course ID!\n";
-}
-void viewRegistered() {
-    cout << "\n--- Your Registered Courses ---\n";
-    if (count == 0) {
-        cout << "No Courses Registered Yet.\n";
+    if (head == NULL) {
+        cout << "No Courses Available!\n";
         return;
     }
-    for (int i = 0; i < count; i++) {
-        for (int j = 0; j < 5; j++) {
-            if (registered[i] == courses[j].id) {
-                cout << courses[j].id << " - "
-                     << courses[j].name << endl;
-            }
-        }
+    Course* temp = head;
+    cout << "\n--- Available Courses ---\n";
+    do {
+        cout << "ID: " << temp->id
+             << " | Course: " << temp->name << endl;
+        temp = temp->next;
+    } while (temp != head);
+}
+bool courseExists(int id) {
+    if (head == NULL)
+        return false;
+    Course* temp = head;
+    do {
+        if (temp->id == id)
+            return true;
+        temp = temp->next;
+    } while (temp != head);
+    return false;
+}
+void registerCourse() {
+    string name;
+    int id;
+    cout << "Enter Student Name: ";
+    cin >> name;
+    cout << "Enter Course ID: ";
+    cin >> id;
+    if (!courseExists(id)) {
+        cout << "Invalid Course ID!\n";
+        return;
+    }
+    Student* newStudent = new Student;
+    newStudent->studentName = name;
+    newStudent->courseId = id;
+    newStudent->next = NULL;
+    if (front == NULL) {
+        front = rear = newStudent;
+    } else {
+        rear->next = newStudent;
+        rear = newStudent;
+    }
+    cout << "Registration Request Added!\n";
+}
+void processRequest() {
+    if (front == NULL) {
+        cout << "No Pending Requests!\n";
+        return;
+    }
+    Student* temp = front;
+    cout << "\nRegistration Approved!\n";
+    cout << "Student: " << temp->studentName << endl;
+    cout << "Course ID: " << temp->courseId << endl;
+    front = front->next;
+    if (front == NULL)
+        rear = NULL;
+    delete temp;
+}
+void displayQueue() {
+    if (front == NULL) {
+        cout << "No Pending Requests!\n";
+        return;
+    }
+    Student* temp = front;
+    cout << "\n--- Pending Requests ---\n";
+    while (temp != NULL) {
+        cout << temp->studentName
+             << " - Course ID: " << temp->courseId << endl;
+        temp = temp->next;
     }
 }
-
 int main() {
     int choice;
+    addCourse(101, "C++ Programming");
+    addCourse(102, "Python Programming");
+    addCourse(103, "Data Structures");
+    addCourse(104, "Database Management");
     do {
         cout << "\n===== STUDENT COURSE REGISTRATION =====\n";
         cout << "1. View Available Courses\n";
-        cout << "2. Register a Course\n";
-        cout << "3. View Registered Courses\n";
-        cout << "4. Exit\n";
-        cout << "Enter Your Choice: ";
+        cout << "2. Register for Course\n";
+        cout << "3. Process Registration Request\n";
+        cout << "4. View Pending Requests\n";
+        cout << "5. Exit\n";
+        cout << "Enter Choice: ";
         cin >> choice;
         switch (choice) {
             case 1:
@@ -82,14 +126,17 @@ int main() {
                 registerCourse();
                 break;
             case 3:
-                viewRegistered();
+                processRequest();
                 break;
             case 4:
+                displayQueue();
+                break;
+            case 5:
                 cout << "Thank You! Exiting System.\n";
                 break;
             default:
-                cout << "Invalid Choice! Try Again.\n";
+                cout << "Invalid Choice!\n";
         }
-    } while (choice != 4);
+    } while (choice != 5);
     return 0;
 }
