@@ -14,20 +14,38 @@ struct Student {
 Course* head = NULL;
 Student* front = NULL;
 Student* rear = NULL;
+bool courseExists(int id) {
+    if (head == NULL)
+        return false;
+    Course* temp = head;
+    do {
+        if (temp->id == id)
+            return true;
+        temp = temp->next;
+    } while (temp != head);
+    return false;
+}
 void addCourse(int id, string name) {
+
+    if (courseExists(id)) {
+        cout << "Duplicate Course ID! Course Not Added.\n";
+        return;
+    }
     Course* newCourse = new Course;
     newCourse->id = id;
     newCourse->name = name;
     if (head == NULL) {
         head = newCourse;
         newCourse->next = head;
-    } else {
+    }
+    else {
         Course* temp = head;
         while (temp->next != head)
             temp = temp->next;
         temp->next = newCourse;
         newCourse->next = head;
     }
+    cout << "Course Added Successfully!\n";
 }
 void displayCourses() {
     if (head == NULL) {
@@ -42,15 +60,15 @@ void displayCourses() {
         temp = temp->next;
     } while (temp != head);
 }
-bool courseExists(int id) {
-    if (head == NULL)
-        return false;
-    Course* temp = head;
-    do {
-        if (temp->id == id)
+bool duplicateRequest(string name, int id) {
+    Student* temp = front;
+    while (temp != NULL) {
+        if (temp->studentName == name &&
+            temp->courseId == id) {
             return true;
+        }
         temp = temp->next;
-    } while (temp != head);
+    }
     return false;
 }
 void registerCourse() {
@@ -64,17 +82,22 @@ void registerCourse() {
         cout << "Invalid Course ID!\n";
         return;
     }
+    if (duplicateRequest(name, id)) {
+        cout << "Duplicate Registration! Request Already Exists.\n";
+        return;
+    }
     Student* newStudent = new Student;
     newStudent->studentName = name;
     newStudent->courseId = id;
     newStudent->next = NULL;
     if (front == NULL) {
         front = rear = newStudent;
-    } else {
+    }
+    else {
         rear->next = newStudent;
         rear = newStudent;
     }
-    cout << "Registration Request Added!\n";
+    cout << "Registration Request Added Successfully!\n";
 }
 void processRequest() {
     if (front == NULL) {
@@ -103,6 +126,7 @@ void displayQueue() {
         temp = temp->next;
     }
 }
+
 int main() {
     int choice;
     addCourse(101, "C++ Programming");
@@ -118,7 +142,7 @@ int main() {
         cout << "5. Exit\n";
         cout << "Enter Choice: ";
         cin >> choice;
-        switch (choice) {
+        switch (choice) 
             case 1:
                 displayCourses();
                 break;
